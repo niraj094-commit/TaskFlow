@@ -1,101 +1,126 @@
 const Task = require("../models/Task");
 
-// Create a new task
+// CREATE TASK
 const createTask = async (req, res) => {
-    try {
-        const { title, description, priority, dueDate } = req.body;
+  try {
+    const { title, description, status, priority, dueDate } = req.body;
 
-        const task = await Task.create({
-            title,
-            description,
-            priority,
-            dueDate
-        });
+    const task = await Task.create({
+      title,
+      description,
+      status,
+      priority,
+      dueDate,
+      user: req.user._id
+    });
 
-        res.status(201).json({
-            message: "Task created successfully",
-            task
-        });
-
-    } catch (error) {
-        res.status(400).json({
-            message: error.message
-        });
-    }
+    res.status(201).json({
+      message: "Task created successfully",
+      task
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
 };
 
-
-// Get all tasks
+// GET ALL TASKS OF LOGGED-IN USER
 const getTasks = async (req, res) => {
-    try {
-        const tasks = await Task.find();
+  try {
+    const tasks = await Task.find({
+      user: req.user._id
+    });
 
-        res.status(200).json({
-            message: "Tasks fetched successfully",
-            tasks
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
+    res.status(200).json({
+      count: tasks.length,
+      tasks
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
 };
 
-const updateTask=async (req,res)=>{
-    try{
-        const task=await Task.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            {
-                new:true,
-                runValidators:true
-            }
-            
-        );
+// UPDATE TASK
 
-        if(!task){
-            return task.status (404).json({
-                message:"Task not found"
-            });
-        }
+const updateTask = async (req, res) => {
+  try {
+    const allowedUpdates = {};
 
-        res.status(200).json({
-            message:"Task updated successfully"
-        });
+    const fields = [
+      "title",
+      "description",
+      "status",
+      "priority",
+      "dueDate"
+    ];
+
+    fields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        allowedUpdates[field] = req.body[field];
+      }
+    });
+
+    const task = await Task.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user._id
+      },
+      allowedUpdates,
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!task) {
+      return res.status(404).json({
+        message: "Task not found"
+      });
     }
-    catch(error){
-        res.status(400).json({
-            message: error.message
-        });
-    }
+
+    res.status(200).json({
+      message: "Task updated successfully",
+      task
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
 };
 
-const deleteTask=async (req,res)=>{
-    try{
-        const task=await Task.findByIdAndDelete(
-            req.params.id
-        );
 
-        if(!task){
-            return task.status (404).json({
-                message:"Task not found"
-            });
-        }
+// DELETE TASK
+const deleteTask = async (req, res) => {
+  try {
+    const task = await Task.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user._id
+    });
 
-        res.status(200).json({
-            message:"Task delete successfully"
-        });
-    }catch(error){
-        res.status(400).json({
-            message:error.message
-        });
+    if (!task) {
+      return res.status(404).json({
+        message: "Task not found"
+      });
     }
+
+    res.status(200).json({
+      message: "Task deleted successfully"
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
 };
 
-module.exports = { 
-    createTask,
-    getTasks,
-    updateTask,
-    deleteTask,
+module.exports = {
+  createTask,
+  getTasks,
+  updateTask,
+  deleteTask
 };
