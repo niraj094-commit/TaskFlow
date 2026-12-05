@@ -64,7 +64,7 @@ TaskFlow/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/niraj094-commit/TaskFlow.git
 cd TaskFlow
 ```
 
