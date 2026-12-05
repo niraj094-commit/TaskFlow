@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import "./Login.css";
+
+function Register(){
+    const [name,setName]=useState("");
+    const [email,setEmail]=useState("");
+    const [password,setPassword]=useState("");
+    const [confirmPassword,setConfirmPassword]=useState("");
+
+    const handleRegister=async (e)=>{
+        e.preventDefault();
+
+        if(password!==confirmPassword){
+            alert("Passwords do not match");
+            return;
+        }
+
+        try{
+            const response=await fetch(
+                "http://localhost:8000/api/auth/register",
+                {
+                    method:"POST",
+                    headers:{
+                        "Content-Type":"application/json"
+                    },
+                    body:JSON.stringify({
+                        name,
+                        email,
+                        password
+                    })
+                }
+            );
+
+            const data=await response.json();
+
+            if(!response.ok){
+                alert(data.message)||"Registration failed";
+                return;
+            }
+
+            alert("Registration Successful");
+
+            console.log("Registered User:",data.user);
+        }catch(error){
+            console.error("Registration error",error);
+            alert("Unable to connect  to server");
+        }
+    };
+
+    return (
+        <div className="auth-page">
+            <div className="auth-card">
+
+                <div className="auth-heading">
+                    <h2>Create Account</h2>
+                    <p>Join TaskFlow and organize your tasks</p>
+                </div>
+
+                <form className="auth-form" onSubmit={handleRegister}>
+
+                    <input
+                        type="text"
+                        placeholder="Enter your name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                    />
+
+                    <input
+                        type="email"
+                        placeholder="Enter your email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+
+                    <input
+                        type="password"
+                        placeholder="Create a password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoComplete="new-password"
+                        required
+                    />
+
+                    <button type="submit">
+                        Register
+                    </button>
+
+
+                </form>
+
+                <p className="auth-switch">
+                    Already have an account?{" "}
+                    <Link to="/login">Login</Link>
+                </p>
+
+            </div>
+        </div>
+    );
+}
+
+export default Register;

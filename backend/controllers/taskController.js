@@ -70,7 +70,7 @@ const updateTask = async (req, res) => {
       },
       allowedUpdates,
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true
       }
     );
@@ -87,6 +87,7 @@ const updateTask = async (req, res) => {
     });
 
   } catch (error) {
+    console.log(" Update Task error")
     res.status(500).json({
       message: error.message
     });

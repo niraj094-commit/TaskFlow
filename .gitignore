@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
+
+# System files
+.DS_Store
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+
+# Competitive programming temporary files
+.cph/
