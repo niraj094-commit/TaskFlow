@@ -36,12 +36,18 @@
 
 .profile-card h1 {
     color: #1e293b;
-    margin-bottom: 8px;
+    font-size: 40px;
+    margin-top: 0;
+    margin-bottom: 18px;
+    line-height: 1.3;
 }
 
 .profile-subtitle {
     color: #64748b;
-    margin-bottom: 30px;
+    font-size: 17px;
+    margin-top: 0;
+    margin-bottom: 45px;
+    line-height: 1.6;
 }
 
 .profile-details {
