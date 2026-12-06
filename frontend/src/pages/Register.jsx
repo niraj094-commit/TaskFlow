@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Login.css";
+import { API_URL } from "../services/api";
 
 function Register(){
     const [name,setName]=useState("");
@@ -18,7 +19,7 @@ function Register(){
 
         try{
             const response=await fetch(
-                "http://localhost:8000/api/auth/register",
+                `${API_URL}/auth/register`,
                 {
                     method:"POST",
                     headers:{
