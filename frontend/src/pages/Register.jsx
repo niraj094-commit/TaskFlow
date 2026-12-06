@@ -1,31 +1,32 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Login.css";
 import { API_URL } from "../services/api";
 
-function Register(){
-    const [name,setName]=useState("");
-    const [email,setEmail]=useState("");
-    const [password,setPassword]=useState("");
-    const [confirmPassword,setConfirmPassword]=useState("");
+function Register() {
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
 
-    const handleRegister=async (e)=>{
+    const handleRegister = async (e) => {
         e.preventDefault();
 
-        if(password!==confirmPassword){
+        if (password !== confirmPassword) {
             alert("Passwords do not match");
             return;
         }
 
-        try{
-            const response=await fetch(
+        try {
+            const response = await fetch(
                 `${API_URL}/auth/register`,
                 {
-                    method:"POST",
-                    headers:{
-                        "Content-Type":"application/json"
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
                     },
-                    body:JSON.stringify({
+                    body: JSON.stringify({
                         name,
                         email,
                         password
@@ -33,19 +34,23 @@ function Register(){
                 }
             );
 
-            const data=await response.json();
+            const data = await response.json();
 
-            if(!response.ok){
-                alert(data.message)||"Registration failed";
+            if (!response.ok) {
+                alert(data.message || "Registration failed");
                 return;
             }
 
-            alert("Registration Successful");
+            alert("Registration Successful!");
 
-            console.log("Registered User:",data.user);
-        }catch(error){
-            console.error("Registration error",error);
-            alert("Unable to connect  to server");
+            setName("");
+            setEmail("");
+            setPassword("");
+            setConfirmPassword("");
+
+        } catch (error) {
+            console.error("Registration error:", error);
+            alert("Unable to connect to server");
         }
     };
 
@@ -58,8 +63,10 @@ function Register(){
                     <p>Join TaskFlow and organize your tasks</p>
                 </div>
 
-                <form className="auth-form" onSubmit={handleRegister}>
-
+                <form
+                    className="auth-form"
+                    onSubmit={handleRegister}
+                >
                     <input
                         type="text"
                         placeholder="Enter your name"
@@ -85,10 +92,18 @@ function Register(){
                         required
                     />
 
+                    <input
+                        type="password"
+                        placeholder="Confirm your password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        autoComplete="new-password"
+                        required
+                    />
+
                     <button type="submit">
                         Register
                     </button>
-
 
                 </form>
 
