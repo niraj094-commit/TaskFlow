@@ -1,18 +1,27 @@
+
 import { useState, useEffect } from "react";
-import { getProfile } from "../services/api";
-import "./Profile.css";
+import { getProfile, updateProfile } from "../services/api";
 import Navbar from "../components/Navbar";
+import "./Profile.css";
 
 function Profile() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    const [isEditing, setIsEditing] = useState(false);
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+
     useEffect(() => {
         async function fetchProfile() {
             try {
                 const data = await getProfile();
+
                 setUser(data.user);
+                setName(data.user.name);
+                setEmail(data.user.email);
+
             } catch (error) {
                 setError(error.message);
             } finally {
@@ -22,6 +31,39 @@ function Profile() {
 
         fetchProfile();
     }, []);
+
+    function handleEditClick() {
+        setName(user.name);
+        setEmail(user.email);
+        setIsEditing(true);
+    }
+
+    function handleCancel() {
+        setName(user.name);
+        setEmail(user.email);
+        setIsEditing(false);
+    }
+
+    async function handleSave(e) {
+        e.preventDefault();
+
+        try {
+            const data = await updateProfile({
+                name,
+                email
+            });
+
+            setUser(data.user);
+            setName(data.user.name);
+            setEmail(data.user.email);
+            setIsEditing(false);
+
+            alert("Profile updated successfully!");
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
 
     if (loading) {
         return <h2>Loading Profile...</h2>;
@@ -53,26 +95,92 @@ function Profile() {
                         Manage your TaskFlow account
                     </p>
 
-                    <div className="profile-details">
+                    {isEditing ? (
 
-                        <div className="profile-item">
-                            <label>Full Name</label>
-                            <p>{user.name}</p>
-                        </div>
+                        <form
+                            className="profile-edit-form"
+                            onSubmit={handleSave}
+                        >
+                            <div className="profile-item">
+                                <label>Full Name</label>
 
-                        <div className="profile-item">
-                            <label>Email Address</label>
-                            <p>{user.email}</p>
-                        </div>
+                                <input
+                                    type="text"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    required
+                                />
+                            </div>
 
-                        <div className="profile-item">
-                            <label>Account Created</label>
-                            <p>
-                                {new Date(user.createdAt).toLocaleDateString("en-IN")}
-                            </p>
-                        </div>
+                            <div className="profile-item">
+                                <label>Email Address</label>
 
-                    </div>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="profile-item">
+                                <label>Account Created</label>
+                                <p>
+                                    {new Date(user.createdAt)
+                                        .toLocaleDateString("en-IN")}
+                                </p>
+                            </div>
+
+                            <div className="profile-actions">
+                                <button type="submit">
+                                    Save Changes
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="cancel-btn"
+                                    onClick={handleCancel}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+
+                        </form>
+
+                    ) : (
+
+                        <>
+                            <div className="profile-details">
+
+                                <div className="profile-item">
+                                    <label>Full Name</label>
+                                    <p>{user.name}</p>
+                                </div>
+
+                                <div className="profile-item">
+                                    <label>Email Address</label>
+                                    <p>{user.email}</p>
+                                </div>
+
+                                <div className="profile-item">
+                                    <label>Account Created</label>
+                                    <p>
+                                        {new Date(user.createdAt)
+                                            .toLocaleDateString("en-IN")}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <button
+                                className="edit-profile-btn"
+                                onClick={handleEditClick}
+                            >
+                                Edit Profile
+                            </button>
+                        </>
+
+                    )}
 
                 </div>
 
@@ -80,6 +188,5 @@ function Profile() {
         </>
     );
 }
-
 
 export default Profile;
