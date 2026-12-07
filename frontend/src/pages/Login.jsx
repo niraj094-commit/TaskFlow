@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./Login.css";
 import { API_URL } from "../services/api";
+import { toast } from "react-toastify";
 
 function Login(){
     const [email,setEmail]=useState("");
@@ -30,19 +31,19 @@ function Login(){
         const data = await response.json();
 
         if (!response.ok) {
-            alert(data.message || "Login failed");
+            toast.error(data.message || "Login failed");
             return;
         }
 
         // Save JWT token
         localStorage.setItem("token", data.token);
 
-        alert("Login successful!");
+        toast.success("Login successful!");
         navigate("/dashboard");
 
     } catch (error) {
         console.error("Login error:", error);
-        alert("Unable to connect to server");
+        toast.error("Unable to connect to server");
     }
 };
 

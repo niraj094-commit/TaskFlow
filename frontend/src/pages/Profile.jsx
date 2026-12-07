@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { getProfile, updateProfile,changePassword } from "../services/api";
 import Navbar from "../components/Navbar";
 import "./Profile.css";
+import { toast } from "react-toastify";
 
 function Profile() {
     const [user, setUser] = useState(null);
@@ -28,7 +29,7 @@ function Profile() {
                 setEmail(data.user.email);
 
             } catch (error) {
-                setError(error.message);
+                toast.error(error.message);
             } finally {
                 setLoading(false);
             }
@@ -63,10 +64,10 @@ function Profile() {
             setEmail(data.user.email);
             setIsEditing(false);
 
-            alert("Profile updated successfully!");
+            toast.success("Profile updated successfully!");
 
         } catch (error) {
-            alert(error.message);
+            toast.error(error.message);
         }
     }
 
@@ -86,12 +87,12 @@ function Profile() {
         e.preventDefault();
 
         if (newPassword !== confirmNewPassword) {
-            alert("New passwords do not match");
+            toast.error("New passwords do not match");
             return;
         }
 
         if (newPassword.length < 6) {
-            alert("Password must be at least 6 characters");
+            toast.error("Password must be at least 6 characters");
             return;
         }
 
@@ -101,7 +102,7 @@ function Profile() {
                 newPassword
             });
 
-            alert(data.message);
+            toast.error(data.message);
 
             setCurrentPassword("");
             setNewPassword("");
@@ -109,7 +110,7 @@ function Profile() {
             setShowPasswordForm(false);
 
         } catch (error) {
-            alert(error.message);
+            toast.error(error.message);
         }
     }
 

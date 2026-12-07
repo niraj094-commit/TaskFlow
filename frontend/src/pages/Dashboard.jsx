@@ -3,6 +3,7 @@ import {useState,useEffect} from "react";
 import { getTasks,createTasks,updateTask,deleteTask } from "../services/api";
 //import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { toast } from "react-toastify";
 
 
 function Dashboard(){
@@ -50,9 +51,9 @@ function Dashboard(){
             setPriority("medium");
             setDueDate("");
 
-            alert("Task created successfully!");
+            toast.success("Task created successfully!");
         }catch(error){
-            setError(error.message);
+            toast.error(error.message);
         }
     }
 
@@ -65,7 +66,7 @@ function Dashboard(){
             const data =await getTasks();
             setTasks(data.tasks);
         }catch(error){
-            setError(error.message);
+            toast.error(error.message);
         }
     }
 
@@ -78,11 +79,12 @@ function Dashboard(){
 
         try{
             await deleteTask(taskId);
+            toast.success("Task deleted successfully!");
 
             const data=await getTasks();
             setTasks(data.tasks);
         }catch(error){
-            setError(error.message);
+            toast.error(error.message);
         }
         
     }
@@ -94,7 +96,7 @@ function Dashboard(){
 
                 setTasks(data.tasks);
             }catch(err){
-                setError(err.message);
+                toast.error(err.message);
             }finally{
                 setLoading(false);
             }
@@ -134,10 +136,10 @@ function Dashboard(){
 
             setEditingTaskId(null);
 
-            alert("Task updated successfully!");
+            toast.error("Task updated successfully!");
 
         } catch (error) {
-            setError(error.message);
+            toast.error(error.message);
         }
     }
 
@@ -161,7 +163,7 @@ function Dashboard(){
             const data= await getTasks();
             setTasks(data.tasks);
         }catch(eroor){
-            setError(error.message);
+            toast.error(error.message);
         }
         
     }

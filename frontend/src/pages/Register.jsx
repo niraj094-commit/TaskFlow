@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Login.css";
 import { API_URL } from "../services/api";
+import { toast } from "react-toastify";
 
 function Register() {
     const [name, setName] = useState("");
@@ -14,7 +15,7 @@ function Register() {
         e.preventDefault();
 
         if (password !== confirmPassword) {
-            alert("Passwords do not match");
+            toast.error("Passwords do not match");
             return;
         }
 
@@ -37,11 +38,11 @@ function Register() {
             const data = await response.json();
 
             if (!response.ok) {
-                alert(data.message || "Registration failed");
+                toast.error(data.message || "Registration failed");
                 return;
             }
 
-            alert("Registration Successful!");
+            toast.success("Registration Successful!");
 
             setName("");
             setEmail("");
@@ -50,7 +51,7 @@ function Register() {
 
         } catch (error) {
             console.error("Registration error:", error);
-            alert("Unable to connect to server");
+            toast.error("Unable to connect to server");
         }
     };
 
