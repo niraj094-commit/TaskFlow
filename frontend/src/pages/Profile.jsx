@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { getProfile, updateProfile } from "../services/api";
+import { getProfile, updateProfile,changePassword } from "../services/api";
 import Navbar from "../components/Navbar";
 import "./Profile.css";
 
@@ -12,6 +12,11 @@ function Profile() {
     const [isEditing, setIsEditing] = useState(false);
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
+    const [showPasswordForm, setShowPasswordForm] = useState(false);
+
+    const [currentPassword, setCurrentPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
     useEffect(() => {
         async function fetchProfile() {
@@ -76,6 +81,38 @@ function Profile() {
     if (!user) {
         return <h2>User profile not found.</h2>;
     }
+
+    async function handleChangePassword(e) {
+        e.preventDefault();
+
+        if (newPassword !== confirmNewPassword) {
+            alert("New passwords do not match");
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            alert("Password must be at least 6 characters");
+            return;
+        }
+
+        try {
+            const data = await changePassword({
+                currentPassword,
+                newPassword
+            });
+
+            alert(data.message);
+
+            setCurrentPassword("");
+            setNewPassword("");
+            setConfirmNewPassword("");
+            setShowPasswordForm(false);
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
 
     return (
         <>
@@ -182,11 +219,78 @@ function Profile() {
 
                     )}
 
+                    {/* CHANGE PASSWORD SECTION */}
+                    <div className="change-password-section">
+
+                        <button
+                            type="button"
+                            className="change-password-btn"
+                            onClick={() => setShowPasswordForm(!showPasswordForm)}
+                        >
+                            {showPasswordForm
+                                ? "Cancel Password Change"
+                                : "Change Password"}
+                        </button>
+
+                        {showPasswordForm && (
+
+                            <form
+                                className="profile-edit-form"
+                                onSubmit={handleChangePassword}
+                            >
+
+                                <div className="profile-item">
+                                    <label>Current Password</label>
+
+                                    <input
+                                        type="password"
+                                        value={currentPassword}
+                                        onChange={(e) => setCurrentPassword(e.target.value)}
+                                        autoComplete="current-password"
+                                        required
+                                    />
+                                </div>
+
+                                <div className="profile-item">
+                                    <label>New Password</label>
+
+                                    <input
+                                        type="password"
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        autoComplete="new-password"
+                                        required
+                                    />
+                                </div>
+
+                                <div className="profile-item">
+                                    <label>Confirm New Password</label>
+
+                                    <input
+                                        type="password"
+                                        value={confirmNewPassword}
+                                        onChange={(e) => setConfirmNewPassword(e.target.value)}
+                                        autoComplete="new-password"
+                                        required
+                                    />
+                                </div>
+
+                                <button type="submit">
+                                    Update Password
+                                </button>
+
+                            </form>
+                        )}
+
+                    </div>
+
                 </div>
 
             </div>
         </>
     );
+
+
 }
 
 export default Profile;
