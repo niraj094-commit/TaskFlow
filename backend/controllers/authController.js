@@ -222,7 +222,7 @@ const changePassword=async (req,res)=>{
 
         if (!isMatch) {
             return res.status(400).json({
-                message: "Current password. is incorrect"
+                message: "Current password is incorrect"
             });
         }
 
