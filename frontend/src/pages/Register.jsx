@@ -59,6 +59,11 @@ function Register() {
         <div className="auth-page">
             <div className="auth-card">
 
+                <div className="auth-brand">
+                    <h1>TaskFlow</h1>
+                    <p>Organize. Prioritize. Achieve.</p>
+                </div>
+
                 <div className="auth-heading">
                     <h2>Create Account</h2>
                     <p>Join TaskFlow and organize your tasks</p>
